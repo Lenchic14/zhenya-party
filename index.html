@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вечеринка девичник</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #ffd7df;
+            --accent: #ff4f64;
+            --accent-soft: #ff7484;
+            --text: #ff5f72;
+            --glass: rgba(255, 255, 255, .23);
+            --gold: #ffd36a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #ffe8ed 0%, #ffd7df 48%, #ffcbd6 100%);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        body.locked {
+            overflow: hidden;
+        }
+
+        /* Экран открытия */
+        .open-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at top, #fff0f4 0%, #ffd7df 45%, #ffc5d1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: 1s ease;
+        }
+
+        .open-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .open-wrap {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .inner-note {
+            position: absolute;
+            top: 88px;
+            left: 50%;
+            width: 210px;
+            height: 140px;
+            transform: translateX(-50%) translateY(28px) scale(.86);
+            background: rgba(255, 255, 255, .82);
+            border: 2px solid rgba(255, 79, 100, .25);
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(255, 79, 100, .18);
+            z-index: 2;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .inner-note-title {
+            font-family: 'Marck Script', cursive;
+            font-size: 34px;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .open-screen.opening .inner-note {
+            animation: noteSlide 1.45s cubic-bezier(.16, 1, .3, 1) forwards;
+        }
+
+        @keyframes noteSlide {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(34px) scale(.86)
+            }
+
+            25% {
+                opacity: 1
+            }
+
+            65% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-115px) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-145px) scale(1.35)
+            }
+        }
+
+        .open-card {
+            width: 280px;
+            height: 185px;
+            position: relative;
+            background: rgba(255, 255, 255, .36);
+            border: 2px solid rgba(255, 79, 100, .42);
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(255, 79, 100, .28), inset 0 0 30px rgba(255, 255, 255, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: cardPulse 2s infinite;
+            transform-style: preserve-3d;
+            overflow: hidden;
+            z-index: 4;
+        }
+
+        .open-card:before,
+        .open-card:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 79, 100, .08);
+            z-index: 5;
+        }
+
+        .open-card:before {
+            left: 0;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+
+        .open-card:after {
+            right: 0;
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+        }
+
+        .open-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255, 79, 100, .22), rgba(255, 255, 255, .08));
+            clip-path: polygon(0 0, 100% 0, 50% 60%);
+            transform-origin: top;
+            transition: 1.1s cubic-bezier(.17, .67, .25, 1.35);
+            z-index: 8;
+        }
+
+        .open-heart {
+            position: relative;
+            z-index: 9;
+            font-size: 48px;
+            color: var(--accent);
+            animation: heartBeat 1.2s infinite;
+        }
+
+        .open-text {
+            position: absolute;
+            top: 242px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Marck Script', cursive;
+            font-size: 42px;
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(255, 79, 100, .3), 0 0 25px rgba(255, 79, 100, .2);
+            white-space: nowrap;
+            animation: textPulse 2s infinite;
+        }
+
+        .open-screen.opening .open-text {
+            opacity: 0;
+            transition: .35s ease;
+        }
+
+        .open-screen.opening .open-flap {
+            transform: rotateX(180deg);
+        }
+
+        .open-screen.opening .open-card {
+            animation: envelopeWow 1.45s ease forwards;
+        }
+
+        @keyframes cardPulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.045)
+            }
+        }
+
+        @keyframes textPulse {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+                opacity: 1
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.08);
+                opacity: .82
+            }
+        }
+
+        @keyframes heartBeat {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.25)
+            }
+        }
+
+        @keyframes envelopeWow {
+            0% {
+                transform: scale(1) rotate(0);
+                opacity: 1
+            }
+
+            45% {
+                transform: scale(1.08) rotate(-3deg);
+                opacity: 1
+            }
+
+            75% {
+                transform: scale(1.15) rotate(4deg);
+                opacity: .85
+            }
+
+            100% {
+                transform: scale(1.7) rotate(7deg);
+                opacity: 0
+            }
+        }
+
+        .magic-heart {
+            position: fixed;
+            z-index: 10000;
+            color: var(--accent);
+            pointer-events: none;
+            animation: magicFly 1.7s ease forwards;
+        }
+
+        @keyframes magicFly {
+            from {
+                transform: translate(0, 0) scale(.5) rotate(0);
+                opacity: 1
+            }
+
+            to {
+                transform: translate(var(--x), var(--y)) scale(1.9) rotate(180deg);
+                opacity: 0
+            }
+        }
+
+        /* Фон */
+        .bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .float {
+            position: absolute;
+            color: var(--accent);
+            opacity: .25;
+            animation: float 7s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0)
+            }
+
+            50% {
+                transform: translateY(-30px) rotate(8deg)
+            }
+        }
+
+        /* Падающие лепестки */
+        .petals {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .petal {
+            position: absolute;
+            top: -40px;
+            width: 18px;
+            height: 28px;
+            background: linear-gradient(135deg, #ff8fa0, #ffd4dc);
+            border-radius: 70% 30% 70% 30%;
+            opacity: .65;
+            animation: petalFall linear infinite;
+        }
+
+        .petal:nth-child(1) {
+            left: 5%;
+            animation-duration: 12s;
+            animation-delay: 0s
+        }
+
+        .petal:nth-child(2) {
+            left: 17%;
+            animation-duration: 15s;
+            animation-delay: 2s
+        }
+
+        .petal:nth-child(3) {
+            left: 28%;
+            animation-duration: 13s;
+            animation-delay: 5s
+        }
+
+        .petal:nth-child(4) {
+            left: 42%;
+            animation-duration: 16s;
+            animation-delay: 1s
+        }
+
+        .petal:nth-child(5) {
+            left: 56%;
+            animation-duration: 14s;
+            animation-delay: 4s
+        }
+
+        .petal:nth-child(6) {
+            left: 68%;
+            animation-duration: 17s;
+            animation-delay: 3s
+        }
+
+        .petal:nth-child(7) {
+            left: 81%;
+            animation-duration: 12s;
+            animation-delay: 6s
+        }
+
+        .petal:nth-child(8) {
+            left: 93%;
+            animation-duration: 15s;
+            animation-delay: 2.5s
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-60px) translateX(0) rotate(0deg);
+                opacity: 0
+            }
+
+            10% {
+                opacity: .75
+            }
+
+            50% {
+                transform: translateY(50vh) translateX(45px) rotate(180deg)
+            }
+
+            100% {
+                transform: translateY(110vh) translateX(-45px) rotate(360deg);
+                opacity: 0
+            }
+        }
+
+        /* Летающие бокалы */
+        .flying-glasses {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .fly-glass {
+            position: absolute;
+            font-size: 34px;
+            opacity: .22;
+            animation: glassFly 13s ease-in-out infinite;
+        }
+
+        .fly-glass:nth-child(1) {
+            top: 18%;
+            left: -60px;
+            animation-delay: 0s
+        }
+
+        .fly-glass:nth-child(2) {
+            top: 54%;
+            right: -60px;
+            animation-delay: 4s;
+            animation-direction: reverse
+        }
+
+        .fly-glass:nth-child(3) {
+            top: 76%;
+            left: -60px;
+            animation-delay: 7s
+        }
+
+        @keyframes glassFly {
+            0% {
+                transform: translateX(0) rotate(-12deg);
+                opacity: 0
+            }
+
+            15% {
+                opacity: .25
+            }
+
+            50% {
+                transform: translateX(55vw) translateY(-30px) rotate(12deg)
+            }
+
+            100% {
+                transform: translateX(115vw) translateY(20px) rotate(-10deg);
+                opacity: 0
+            }
+        }
+
+        /* Золотые блёстки по краям */
+        .edge-sparkles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .edge-sparkles span {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(255, 211, 106, .9);
+            animation: goldTwinkle 2.4s infinite;
+        }
+
+        .edge-sparkles span:nth-child(1) {
+            top: 8%;
+            left: 3%;
+            animation-delay: .2s
+        }
+
+        .edge-sparkles span:nth-child(2) {
+            top: 22%;
+            right: 4%;
+            animation-delay: 1s
+        }
+
+        .edge-sparkles span:nth-child(3) {
+            top: 48%;
+            left: 2%;
+            animation-delay: .7s
+        }
+
+        .edge-sparkles span:nth-child(4) {
+            top: 72%;
+            right: 3%;
+            animation-delay: 1.4s
+        }
+
+        .edge-sparkles span:nth-child(5) {
+            bottom: 8%;
+            left: 5%;
+            animation-delay: .4s
+        }
+
+        .edge-sparkles span:nth-child(6) {
+            bottom: 12%;
+            right: 5%;
+            animation-delay: 1.8s
+        }
+
+        .edge-sparkles span:nth-child(7) {
+            top: 35%;
+            left: 96%;
+            animation-delay: .9s
+        }
+
+        .edge-sparkles span:nth-child(8) {
+            top: 60%;
+            left: 4%;
+            animation-delay: 1.2s
+        }
+
+        @keyframes goldTwinkle {
+
+            0%,
+            100% {
+                transform: scale(.6);
+                opacity: .25
+            }
+
+            50% {
+                transform: scale(1.7);
+                opacity: 1
+            }
+        }
+
+        /* Основной блок */
+        .wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 45px 16px 35px;
+        }
+
+        .invitation {
+            width: 100%;
+            max-width: 920px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            opacity: 0;
+            transform: scale(.9) translateY(35px);
+            transition: 1.25s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        body.opened .invitation {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .main-title {
+            width: 100%;
+            text-align: center;
+            font-size: clamp(58px, 12vw, 160px);
+            font-weight: 800;
+            line-height: .85;
+            letter-spacing: 2px;
+            color: var(--accent);
+            text-transform: uppercase;
+            animation: titleIn 1.4s ease both;
+        }
+
+        .script-title {
+            width: 100%;
+            text-align: center;
+            font-family: 'Marck Script', cursive;
+            font-size: clamp(52px, 8vw, 110px);
+            line-height: 1;
+            margin-top: -30px;
+            position: relative;
+            z-index: 10;
+            color: var(--accent);
+            text-shadow:
+                0 0 10px rgba(255, 255, 255, .85),
+                0 0 18px rgba(255, 79, 100, .45),
+                0 0 38px rgba(255, 79, 100, .55),
+                0 0 60px rgba(255, 211, 106, .35);
+            animation: devichnikGlow 3s infinite, titleIn 1.6s ease both, softFloatTitle 4s ease-in-out infinite;
+        }
+
+        @keyframes titleIn {
+            from {
+                opacity: 0;
+                transform: translateY(45px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes devichnikGlow {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 10px rgba(255, 255, 255, .9),
+                    0 0 18px rgba(255, 79, 100, .38),
+                    0 0 38px rgba(255, 79, 100, .45),
+                    0 0 60px rgba(255, 211, 106, .25);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 14px rgba(255, 255, 255, 1),
+                    0 0 26px rgba(255, 79, 100, .75),
+                    0 0 55px rgba(255, 79, 100, .7),
+                    0 0 80px rgba(255, 211, 106, .55);
+            }
+        }
+
+        @keyframes softFloatTitle {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-4px)
+            }
+        }
+
+        .glasses {
+            width: min(330px, 80vw);
+            margin: 38px auto 30px;
+            display: flex;
+            justify-content: center;
+            animation: toast 3.8s ease-in-out infinite;
+        }
+
+        .glasses svg {
+            width: 100%;
+            height: auto;
+        }
+
+        @keyframes toast {
+
+            0%,
+            100% {
+                transform: rotate(0)
+            }
+
+            45% {
+                transform: rotate(-4deg)
+            }
+
+            55% {
+                transform: rotate(4deg)
+            }
+        }
+
+        .center-block {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .name {
+            font-family: 'Marck Script', cursive;
+            font-size: clamp(40px, 6vw, 72px);
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: clamp(17px, 2.4vw, 27px);
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .text {
+            max-width: 720px;
+            margin: 0 auto;
+            font-size: clamp(15px, 2vw, 20px);
+            line-height: 1.75;
+            text-align: center;
+        }
+
+        .date-block {
+            width: 100%;
+            max-width: 720px;
+            margin: 52px auto 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 45px;
+            flex-wrap: wrap;
+            text-align: center;
+        }
+
+        .date {
+            font-size: clamp(42px, 7vw, 76px);
+            line-height: 1.05;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .place {
+            text-align: center;
+        }
+
+        .place-title {
+            font-size: clamp(22px, 3vw, 34px);
+            font-weight: 600;
+        }
+
+        .place-sub {
+            font-size: clamp(22px, 3vw, 34px);
+            font-weight: 500;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 760px;
+            margin: 65px auto 0;
+            padding: 34px 22px;
+            border-radius: 30px;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 79, 100, .22);
+            box-shadow: 0 20px 60px rgba(255, 79, 100, .14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card h2 {
+            font-size: clamp(22px, 3vw, 34px);
+            font-family: 'Marck Script', cursive;
+            font-weight: 400;
+            margin-bottom: 22px;
+        }
+
+        .countdown {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .count-item {
+            width: 115px;
+            min-height: 100px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, .25);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .count-number {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .count-label {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .buttons {
+            width: 100%;
+            max-width: 620px;
+            margin: 45px auto 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            padding: 16px 30px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 14px 35px rgba(255, 79, 100, .3);
+            transition: .3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 45px rgba(255, 79, 100, .4);
+        }
+
+        .btn-light {
+            background: rgba(255, 255, 255, .38);
+            color: var(--accent);
+        }
+
+        .footer {
+            width: 100%;
+            padding: 55px 16px 20px;
+            text-align: center;
+            font-family: 'Marck Script', cursive;
+            font-size: clamp(36px, 6vw, 56px);
+        }
+
+        .fade {
+            opacity: 0;
+            transform: translateY(45px);
+            transition: 1s ease;
+        }
+
+        .fade.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .sparkle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: .7;
+            animation: sparkle 1.4s linear forwards;
+            z-index: 3;
+        }
+
+        @keyframes sparkle {
+            from {
+                transform: translateY(0) scale(1);
+                opacity: .8
+            }
+
+            to {
+                transform: translateY(-80px) scale(0);
+                opacity: 0
+            }
+        }
+
+        /* Телефон */
+        @media(max-width:640px) {
+
+            .wrapper {
+                padding: 34px 14px 28px;
+                align-items: flex-start;
+            }
+
+            .open-wrap {
+                width: 250px;
+                height: 280px;
+            }
+
+            .open-card {
+                width: 225px;
+                height: 150px;
+            }
+
+            .inner-note {
+                top: 92px;
+                width: 175px;
+                height: 118px;
+            }
+
+            .inner-note-title {
+                font-size: 29px;
+            }
+
+            .open-heart {
+                font-size: 42px;
+            }
+
+            .open-text {
+                top: 215px;
+                font-size: 34px;
+            }
+
+            .main-title {
+                font-size: 58px;
+                letter-spacing: 1px;
+            }
+
+            .script-title {
+                font-size: 56px;
+                margin-top: -24px;
+            }
+
+            .glasses {
+                width: 260px;
+                margin: 32px auto 24px;
+            }
+
+            .date-block {
+                flex-direction: column;
+                gap: 18px;
+                margin-top: 42px;
+            }
+
+            .date {
+                font-size: 48px;
+            }
+
+            .place-title,
+            .place-sub {
+                font-size: 24px;
+            }
+
+            .card {
+                margin-top: 48px;
+                padding: 28px 16px;
+                border-radius: 24px;
+            }
+
+            .countdown {
+                gap: 12px;
+            }
+
+            .count-item {
+                width: 43%;
+                min-height: 92px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 320px;
+                padding: 15px 22px;
+            }
+
+            .fly-glass {
+                font-size: 26px;
+                opacity: .18;
+            }
+        }
+
+        @media(max-width:380px) {
+            .main-title {
+                font-size: 48px;
+            }
+
+            .script-title {
+                font-size: 48px;
+                margin-top: -18px;
+            }
+
+            .count-item {
+                width: 100%;
+            }
+
+            .open-text {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body class="locked">
+
+    <div class="open-screen" id="openScreen">
+        <div class="open-wrap">
+            <div class="inner-note">
+                <div class="inner-note-title">Девичник</div>
+            </div>
+
+            <div class="open-card">
+                <div class="open-flap"></div>
+                <div class="open-heart">♥</div>
+            </div>
+
+            <div class="open-text">Нажми, чтобы открыть</div>
+        </div>
+    </div>
+
+    <div class="bg">
+        <div class="float" style="top:8%;left:8%;font-size:54px;">♡</div>
+        <div class="float" style="top:22%;right:12%;font-size:28px;">✦</div>
+        <div class="float" style="top:68%;left:10%;font-size:32px;">✦</div>
+        <div class="float" style="bottom:10%;right:9%;font-size:58px;">♡</div>
+        <div class="float" style="top:45%;left:4%;font-size:24px;">♥</div>
+        <div class="float" style="top:38%;right:5%;font-size:24px;">✧</div>
+    </div>
+
+    <div class="petals">
+        <span class="petal"></span>
+        <span class="petal"></span>
+        <span class="petal"></span>
+        <span class="petal"></span>
+        <span class="petal"></span>
+        <span class="petal"></span>
+        <span class="petal"></span>
+        <span class="petal"></span>
+    </div>
+
+    <div class="flying-glasses">
+        <span class="fly-glass">🥂</span>
+        <span class="fly-glass">🥂</span>
+        <span class="fly-glass">🥂</span>
+    </div>
+
+    <div class="edge-sparkles">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <main class="wrapper" id="top">
+        <section class="invitation">
+
+            <h1 class="main-title">Вечеринка</h1>
+            <div class="script-title">девичник</div>
+
+            <div class="glasses fade">
+                <svg viewBox="0 0 320 210" fill="none">
+                    <path d="M104 26C104 26 92 72 105 104C112 121 137 120 144 104C157 72 145 26 145 26H104Z"
+                        stroke="#ff4f64" stroke-width="4" />
+                    <path d="M216 26C216 26 228 72 215 104C208 121 183 120 176 104C163 72 175 26 175 26H216Z"
+                        stroke="#ff4f64" stroke-width="4" />
+                    <path d="M124 120V170" stroke="#ff4f64" stroke-width="4" />
+                    <path d="M196 120V170" stroke="#ff4f64" stroke-width="4" />
+                    <path d="M95 174H153" stroke="#ff4f64" stroke-width="4" />
+                    <path d="M167 174H225" stroke="#ff4f64" stroke-width="4" />
+                    <path d="M147 45C164 55 171 54 174 45" stroke="#ff4f64" stroke-width="4" />
+                    <path d="M121 52C121 52 129 65 143 66" stroke="#ff4f64" stroke-width="3" />
+                    <path d="M199 52C199 52 191 65 177 66" stroke="#ff4f64" stroke-width="3" />
+                    <circle cx="118" cy="78" r="2" fill="#ff4f64" />
+                    <circle cx="132" cy="88" r="2" fill="#ff4f64" />
+                    <circle cx="202" cy="78" r="2" fill="#ff4f64" />
+                    <circle cx="188" cy="88" r="2" fill="#ff4f64" />
+                </svg>
+            </div>
+
+            <div class="center-block fade">
+                <div class="name">Дорогая Евгения!</div>
+
+                <div class="subtitle">Ты приглашена на девичник!</div>
+
+                <p class="text">
+                    Собираемся только девочками, чтобы отпраздновать, посмеяться
+                    и провести вместе красивый вечер перед важным днём.
+                </p>
+
+                <div class="date-block">
+                    <div class="date">28/06<br>в 20:00</div>
+
+                    <div class="place">
+                        <div class="place-title">SPA</div>
+                        <div class="place-sub">la foret 🌿</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card fade">
+                <h2>До девичника осталось</h2>
+
+                <div class="countdown">
+                    <div class="count-item">
+                        <div class="count-number" id="days">00</div>
+                        <div class="count-label">дней</div>
+                    </div>
+
+                    <div class="count-item">
+                        <div class="count-number" id="hours">00</div>
+                        <div class="count-label">часов</div>
+                    </div>
+
+                    <div class="count-item">
+                        <div class="count-number" id="minutes">00</div>
+                        <div class="count-label">минут</div>
+                    </div>
+
+                    <div class="count-item">
+                        <div class="count-number" id="seconds">00</div>
+                        <div class="count-label">секунд</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons fade">
+                <a class="btn" href="https://yandex.ru/maps/?text=Екатеринбург,+ул.+Крестинского,+35" target="_blank">
+                    Построить маршрут
+                </a>
+                <button class="btn btn-light" id="musicBtn">Включить музыку</button>
+            </div>
+
+            <div class="footer fade">Жду тебя ♥</div>
+
+        </section>
+    </main>
+
+    <audio id="music" loop>
+        <source src="vibrant-dreams_91651.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const openScreen = document.getElementById('openScreen');
+        const music = document.getElementById('music');
+        const musicBtn = document.getElementById('musicBtn');
+
+        window.addEventListener('load', () => {
+            window.scrollTo(0, 0);
+            if ('scrollRestoration' in history) {
+                history.scrollRestoration = 'manual';
+            }
+        });
+
+        /* Открытие открытки */
+        function openInvitation() {
+            if (openScreen.classList.contains('opening')) return;
+
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+
+            openScreen.classList.add('opening');
+
+            for (let i = 0; i < 80; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'magic-heart';
+                heart.textContent = Math.random() > .55 ? '♥' : '✦';
+
+                heart.style.left = '50%';
+                heart.style.top = '50%';
+                heart.style.fontSize = Math.random() * 24 + 16 + 'px';
+
+                heart.style.setProperty('--x', (Math.random() - .5) * window.innerWidth + 'px');
+                heart.style.setProperty('--y', (Math.random() - .5) * window.innerHeight + 'px');
+
+                document.body.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 1700);
+            }
+
+            setTimeout(() => {
+                document.body.classList.add('opened');
+                document.body.classList.remove('locked');
+                openScreen.classList.add('hide');
+
+                setTimeout(() => {
+                    window.scrollTo({
+                        top: 0,
+                        left: 0,
+                        behavior: 'instant'
+                    });
+                    document.documentElement.scrollTop = 0;
+                    document.body.scrollTop = 0;
+                }, 50);
+
+                music.play().then(() => {
+                    musicBtn.textContent = 'Выключить музыку';
+                }).catch(() => {
+                    musicBtn.textContent = 'Включить музыку';
+                });
+
+            }, 1350);
+        }
+
+        openScreen.addEventListener('click', openInvitation);
+        openScreen.addEventListener('touchstart', openInvitation);
+
+        /* Появление блоков */
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                }
+            });
+        }, { threshold: .15 });
+
+        document.querySelectorAll('.fade').forEach(el => observer.observe(el));
+
+        /* Таймер */
+        const targetDate = new Date("2026-06-28T20:00:00");
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                document.querySelector('.countdown').innerHTML = '<div class="subtitle">Праздник уже начался!</div>';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        /* Кнопка музыки */
+        musicBtn.addEventListener('click', () => {
+            if (music.paused) {
+                music.play();
+                musicBtn.textContent = 'Выключить музыку';
+            } else {
+                music.pause();
+                musicBtn.textContent = 'Включить музыку';
+            }
+        });
+
+        /* Блёстки */
+        function createSparkle(x, y) {
+            const s = document.createElement('span');
+            s.className = 'sparkle';
+            s.style.left = x + 'px';
+            s.style.top = y + 'px';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1400);
+        }
+
+        document.addEventListener('mousemove', e => {
+            if (document.body.classList.contains('opened')) {
+                createSparkle(e.clientX, e.clientY);
+            }
+        });
+
+        document.addEventListener('touchmove', e => {
+            if (document.body.classList.contains('opened')) {
+                const touch = e.touches[0];
+                createSparkle(touch.clientX, touch.clientY);
+            }
+        });
+
+        /* Параллакс */
+        if (window.innerWidth > 768) {
+            document.addEventListener('mousemove', (e) => {
+                if (!document.body.classList.contains('opened')) return;
+
+                const x = (e.clientX / window.innerWidth - .5) * 16;
+                const y = (e.clientY / window.innerHeight - .5) * 16;
+
+                document.querySelector('.bg').style.transform = `translate(${x}px,${y}px)`;
+            });
+        }
+    </script>
+
+</body>
+
+</html>
